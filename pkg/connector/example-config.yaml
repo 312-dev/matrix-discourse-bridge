@@ -1,0 +1,27 @@
+# The name people see on their forum when they approve the sign-in.
+app_name: Matrix
+# How forum users are named. Available fields: .Name (may be empty), .Username
+displayname_template: '{{or .Name .Username}}'
+# Forums people may sign in to, such as "meta.discourse.org". Empty allows any.
+forums: []
+
+# How many topics become rooms when someone signs in, most recent first. Topics
+# with new activity are added afterwards whatever the limit.
+initial_topic_limit: 50
+# Topics without activity for this long are left out of the first sync.
+max_topic_age_days: 90
+# Mute rooms for topics the person does not watch: those they only track or
+# posted in, and those that come from following a whole category.
+mute_unwatched_topics: true
+# How often to look for topics and channels that live updates did not announce.
+sync_interval_hours: 6
+
+# Requests the forum allows each person's key. 0 uses the defaults of the
+# forum's Discourse version: 50 and 4000 from 2026.9, before that 20 and 2880.
+# Set them if the forum's admin changed max_user_api_reqs_per_minute or _per_day.
+requests_per_minute: 0
+requests_per_day: 0
+
+# Allow forums and images on private network addresses, and plain http. Only
+# for testing, or if everyone who can use this bridge may reach your network.
+allow_private_addresses: false

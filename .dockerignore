@@ -1,0 +1,3 @@
+.git/objects/pack/*.tmp
+/data
+/matrix-discourse-bridge

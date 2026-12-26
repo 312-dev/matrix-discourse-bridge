@@ -1,0 +1,29 @@
+# The bridge fills in everything else when it starts.
+network:
+    allow_private_addresses: true
+bridge:
+    permissions:
+        "localhost": admin
+database:
+    type: sqlite3-fk-wal
+    uri: file:bridge.db?_txlock=immediate
+homeserver:
+    address: http://localhost:8018
+    domain: localhost
+appservice:
+    address: http://host.docker.internal:29342
+    hostname: 127.0.0.1
+    port: 29342
+backfill:
+    enabled: true
+    max_initial_messages: 30
+double_puppet:
+    servers: {}
+    secrets:
+        localhost: "as_token:test-double-puppet"
+logging:
+    min_level: trace
+    writers:
+        - type: file
+          format: json
+          filename: ./logs/bridge.log

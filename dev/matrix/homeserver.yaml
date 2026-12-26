@@ -1,0 +1,32 @@
+# A throwaway Synapse. Its secrets are public: never expose it.
+server_name: localhost
+pid_file: /data/homeserver.pid
+signing_key_path: /data/signing.key
+media_store_path: /data/media
+report_stats: false
+registration_shared_secret: test-only
+macaroon_secret_key: test-only
+form_secret: test-only
+suppress_key_server_warning: true
+trusted_key_servers: []
+listeners:
+  - port: 8008
+    type: http
+    bind_addresses: ["0.0.0.0"]
+    resources:
+      - names: [client]
+database:
+  name: sqlite3
+  args:
+    database: /data/homeserver.db
+app_service_config_files:
+  - /data/registration.yaml
+  - /data/doublepuppet.yaml
+rc_message: {per_second: 1000, burst_count: 1000}
+rc_login:
+  address: {per_second: 1000, burst_count: 1000}
+  account: {per_second: 1000, burst_count: 1000}
+rc_joins:
+  local: {per_second: 1000, burst_count: 1000}
+experimental_features:
+  msc4140_enabled: true

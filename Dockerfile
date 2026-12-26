@@ -1,0 +1,14 @@
+FROM golang:1.27-alpine3.24 AS builder
+RUN apk add --no-cache git ca-certificates build-base
+COPY . /build
+WORKDIR /build
+RUN ./build.sh
+
+FROM alpine:3.24
+ENV UID=1337 \
+    GID=1337
+RUN apk add --no-cache su-exec ca-certificates bash jq yq-go curl
+COPY --from=builder /build/matrix-discourse-bridge /usr/bin/matrix-discourse-bridge
+COPY --from=builder /build/docker-run.sh /docker-run.sh
+VOLUME /data
+CMD ["/docker-run.sh"]

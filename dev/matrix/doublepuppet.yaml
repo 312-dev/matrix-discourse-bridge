@@ -1,0 +1,11 @@
+# Lets the bridge act as the test users. For the throwaway Synapse only.
+id: doublepuppet
+url:
+as_token: test-double-puppet
+hs_token: test-unused
+sender_localpart: doublepuppet
+rate_limited: false
+namespaces:
+  users:
+    - regex: '@.*:localhost'
+      exclusive: false

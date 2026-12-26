@@ -1,0 +1,8 @@
+*.yaml
+!example-config.yaml
+!dev/**/*.yaml
+*.db
+*.log
+*.log.gz
+/matrix-discourse-bridge
+/data
