@@ -78,6 +78,7 @@ channel.update!(threading_enabled: true)
 [alice, bob, carol].each { |u| Chat::ChannelMembershipManager.new(channel).follow(u) }
 
 puts "SEED " + {
+  url: "http://localhost:#{SiteSetting.port}",
   users: [admin, alice, bob, carol].to_h { |u| [u.username, { id: u.id, key: key_for(u), password: "correct-horse-battery-#{u.username}" }] },
   topics: { watched: watched.id, poll: poll.id, unfollowed: unfollowed.id, long: long.id, pm: pm.id },
   categories: { plans: plans.id, quiet: quiet.id },

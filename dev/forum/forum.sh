@@ -24,6 +24,7 @@ up)
     -e DISCOURSE_MAX_USER_API_REQS_PER_DAY="${REQS_PER_DAY:-4000}" \
     -e UNICORN_WORKERS=2 \
     "discourse/discourse:${DISCOURSE_TAG:-latest}" >/dev/null
+  until curl -sf -o /dev/null "http://localhost:$port/srv/status"; do sleep 2; done
   ;;
 seed)
   docker exec -i -u 0 $net-app sh -c "rm -f /tmp/seed.rb; cat > /tmp/seed.rb; chmod 644 /tmp/seed.rb" < seed.rb
