@@ -4,6 +4,8 @@
   you posted in them, unless you watch or track them.
 * Changes to your category settings on the forum are noticed without a restart.
 * A reply that comes right after a chat is started is no longer lost.
+* Editing a post from Matrix keeps its links.
+* Addresses with an underscore survive in messages with formatting.
 * The bot asks for the forum's address once.
 * The sign-in link stands on its own line, so apps do not add a comma to it.
 

@@ -21,6 +21,7 @@ import (
 	"testing"
 
 	"maunium.net/go/mautrix/event"
+	"maunium.net/go/mautrix/format"
 	"maunium.net/go/mautrix/id"
 )
 
@@ -121,6 +122,7 @@ func TestMarkdown(t *testing.T) {
 		`<a href="https://x.example/a_b">text</a>`:                                    `[text](https://x.example/a_b)`,
 		`<a href="https://x.example/a_b">https://x.example/a_b</a>`:                   `https://x.example/a_b`,
 		`<span data-mx-spoiler>boo</span>`:                                            `[spoiler]boo[/spoiler]`,
+		`<b>See</b> https://x.example/a_b or a_b`:                                     `**See** https://x.example/a_b or a\_b`,
 		`<code>a_b*c</code>`:                                                          "`a_b*c`",
 		"<pre><code class=\"language-go\">x := a_b\n</code></pre>":                    "```go\nx := a_b\n```",
 		`<p># not a heading</p>`:                                                      `\# not a heading`,
@@ -134,6 +136,26 @@ func TestMarkdown(t *testing.T) {
 	}
 	if got := toMarkdown(t.Context(), &event.MessageEventContent{Body: "*as typed* @bob"}, username); got != "*as typed* @bob" {
 		t.Errorf("plain text changed to %q", got)
+	}
+}
+
+// An app offers the plain text of a post for editing and sends back what its
+// Markdown gives.
+func TestEditKeepsPost(t *testing.T) {
+	const post = "Hi there. **[why you started]**\n\n" +
+		"* **[Ideas](https://x.example/ideas)**: suggest a feature.\n" +
+		"* [Support](https://x.example/support?a=1&b=2): ask a question.\n\n" +
+		"See https://x.example/a_b too."
+	cooked := testParser().Parse(string(format.RenderMarkdown(post, true, false).FormattedBody))
+	if got := cooked.Body(); got != post {
+		t.Errorf("offered for editing\n got %q\nwant %q", got, post)
+	}
+	edited := format.RenderMarkdown(cooked.Body(), true, false)
+	raw := toMarkdown(t.Context(), &edited, func(id.UserID) string { return "" })
+	for _, want := range []string{"**[Ideas](https://x.example/ideas)**", "[Support](https://x.example/support?a=1&b=2)", "https://x.example/a_b"} {
+		if !strings.Contains(raw, want) {
+			t.Errorf("the edited post lost %s: %q", want, raw)
+		}
 	}
 }
 

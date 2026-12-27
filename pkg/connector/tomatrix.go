@@ -17,6 +17,7 @@
 package connector
 
 import (
+	"context"
 	"fmt"
 	"net/url"
 	"strconv"
@@ -57,9 +58,22 @@ type cookedText struct {
 	Mentions []id.UserID
 }
 
-// Body is the plain-text version.
+// Body is the plain-text version. Apps offer it for editing, so links are
+// written as Markdown: an edit would lose them otherwise.
 func (t *cookedText) Body() string {
-	return strings.TrimSpace(format.HTMLToText(t.HTML))
+	parser := &format.HTMLParser{
+		TabsToSpaces:   4,
+		Newline:        "\n",
+		HorizontalLine: "\n---\n",
+		PillConverter:  format.DefaultPillConverter,
+		LinkConverter: func(text, href string, _ format.Context) string {
+			if text == href {
+				return href
+			}
+			return "[" + text + "](" + href + ")"
+		},
+	}
+	return strings.TrimSpace(parser.Parse(t.HTML, format.NewContext(context.Background())))
 }
 
 // cookedParser turns the HTML Discourse renders into the subset Matrix allows.

@@ -32,10 +32,21 @@ var (
 	markdownSpecials = regexp.MustCompile("[\\\\`*_~\\[\\]<>|]")
 	// lineSpecials only mean something at the start of a line.
 	lineSpecials = regexp.MustCompile(`(?m)^(\s*\d*)([#+=.)-])(\s|$)`)
+	bareAddress  = regexp.MustCompile(`https?://[^\s<>]+`)
 )
 
+// escapeMarkdown leaves addresses alone: a backslash in one ends the link that
+// the forum makes of it.
 func escapeMarkdown(text string) string {
-	return markdownSpecials.ReplaceAllString(text, `\$0`)
+	var sb strings.Builder
+	last := 0
+	for _, at := range bareAddress.FindAllStringIndex(text, -1) {
+		sb.WriteString(markdownSpecials.ReplaceAllString(text[last:at[0]], `\$0`))
+		sb.WriteString(text[at[0]:at[1]])
+		last = at[1]
+	}
+	sb.WriteString(markdownSpecials.ReplaceAllString(text[last:], `\$0`))
+	return sb.String()
 }
 
 // toMarkdown turns a Matrix message into what Discourse reads: Markdown with a
@@ -76,7 +87,7 @@ func toMarkdown(ctx context.Context, content *event.MessageEventContent, usernam
 		MathConverter:      func(text string, _ format.Context) string { return "$" + text + "$" },
 		MathBlockConverter: func(text string, _ format.Context) string { return "\n$$\n" + text + "\n$$\n" },
 		LinkConverter: func(text, href string, _ format.Context) string {
-			if text == href || text == escapeMarkdown(href) {
+			if text == href {
 				return href
 			}
 			return "[" + text + "](" + href + ")"

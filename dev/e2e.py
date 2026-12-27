@@ -442,6 +442,14 @@ def topic_send():
     room.edit(sent, f"From matrix {RUN} changed")
     wait_for("the edit on the forum", lambda: f"From matrix {RUN} changed" in find(f"From matrix {RUN}")["raw"], every=2)
 
+    # Editing starts from the text the bridge gave, so that has to hold the links.
+    link = "[a story](https://example.com/some_story)"
+    ALICE.post(topic, f"Alice wrote {link} on the forum {RUN}")
+    mine = room.message(f"on the forum {RUN}")
+    expect(link in mine["content"]["body"], mine["content"]["body"])
+    room.edit(mine["event_id"], mine["content"]["body"].replace("on the forum", "and edited it"))
+    wait_for("the edited post", lambda: f"and edited it {RUN}" in find(f"Alice wrote {link}")["raw"], every=2)
+
     going = room.text(f"Remove me {RUN} soon")
     post = find(f"Remove me {RUN}")
     room.redact(going)
