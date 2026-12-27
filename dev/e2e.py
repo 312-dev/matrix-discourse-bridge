@@ -570,6 +570,9 @@ def polls():
     post = wait_for("the poll on the forum", lambda: [
         p for p in bob.posts(TOPICS["poll"]) if f"Which one {RUN}" in p["raw"]], every=2)[0]
     expect([o["html"] for o in post["polls"][0]["options"]] == ["Tea", "Coffee"], post["polls"])
+    # The post is on the forum a moment before the bridge knows its number.
+    wait_for("the bridge to know the poll", lambda: "answers" in alice.provision(
+        "GET", f"/v3/poll_results/{urllib.parse.quote(mine)}?room_id={urllib.parse.quote(room.id)}", ok=False))
     bob.call("PUT", "/polls/vote.json", {"post_id": post["id"], "poll_name": "poll", "options": [post["polls"][0]["options"][1]["id"]]})
     answers = {a["id"]: a.get("voters") for a in results(mine)["answers"]}
     expect(answers == {"x1": 0, "x2": 1}, answers)

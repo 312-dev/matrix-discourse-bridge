@@ -55,8 +55,8 @@ func (c *DiscourseClient) addChannel(channel *discourse.ChatChannel) {
 	}
 	root := "/chat/" + itoa(channel.ID)
 	position, newMessages := int64(-1), int64(-1)
-	if last := channel.Meta.LastIDs; last.Channel > 0 {
-		position, newMessages = last.Channel, last.NewMessages
+	if last := channel.Meta.LastIDs; last.Channel != nil && last.NewMessages != nil {
+		position, newMessages = *last.Channel, *last.NewMessages
 	}
 	bus.Subscribe(map[string]int64{
 		root:                                    position,

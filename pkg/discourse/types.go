@@ -317,9 +317,10 @@ type ChatChannel struct {
 		CreatedAt Time  `json:"created_at"`
 	} `json:"last_message"`
 	Meta struct {
+		// LastIDs are 0 in a chat nothing has happened in yet.
 		LastIDs struct {
-			Channel     int64 `json:"channel_message_bus_last_id"`
-			NewMessages int64 `json:"new_messages"`
+			Channel     *int64 `json:"channel_message_bus_last_id"`
+			NewMessages *int64 `json:"new_messages"`
 		} `json:"message_bus_last_ids"`
 	} `json:"meta"`
 }
