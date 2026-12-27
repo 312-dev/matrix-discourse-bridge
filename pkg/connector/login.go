@@ -49,7 +49,6 @@ var (
 	textFlowName        = texts.Define("flow.name", "Forum account")
 	textFlowDescription = texts.Define("flow.description", "Sign in to a Discourse forum with your account there")
 
-	textAddress            = texts.Define("address.instructions", "Enter the address of the forum.")
 	textAddressField       = texts.Define("address.field", "Forum address")
 	textAddressPlaceholder = texts.Define("address.placeholder", "forum.example.com")
 
@@ -96,6 +95,10 @@ func askAgain(step *bridgev2.LoginStep, err error) (*bridgev2.LoginStep, error) 
 	var problem bridgev2.RespError
 	if !errors.As(err, &problem) {
 		return nil, err
+	}
+	if step.Instructions.IsZero() {
+		step.Instructions = l10n.Unlocalized(problem.Err)
+		return step, nil
 	}
 	step.Instructions = textAgain.Render(l10n.Params{
 		"problem": l10n.Unlocalized(problem.Err), "instructions": step.Instructions,
@@ -147,11 +150,12 @@ func (fl *forumLogin) Start(context.Context) (*bridgev2.LoginStep, error) {
 	return fl.askAddress(), nil
 }
 
+// askAddress has no instructions: the bot asks for each field by name, and
+// would then say the same thing twice.
 func (fl *forumLogin) askAddress() *bridgev2.LoginStep {
 	return &bridgev2.LoginStep{
-		Type:         bridgev2.LoginStepTypeUserInput,
-		StepID:       stepAddress,
-		Instructions: textAddress.Message(),
+		Type:   bridgev2.LoginStepTypeUserInput,
+		StepID: stepAddress,
 		UserInputParams: &bridgev2.LoginUserInputParams{Fields: []bridgev2.LoginInputDataField{{
 			Type:        bridgev2.LoginInputFieldTypeURL,
 			ID:          "address",
