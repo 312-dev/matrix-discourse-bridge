@@ -52,9 +52,11 @@ var (
 	textAddressField       = texts.Define("address.field", "Forum address")
 	textAddressPlaceholder = texts.Define("address.placeholder", "forum.example.com")
 
-	textCode = texts.Define("code.instructions", "Open {url}, sign in to {forum} if asked, and enter this code.")
+	// The address stands at the end of its line: some clients take punctuation
+	// after a link as part of it.
+	textCode = texts.Define("code.instructions", "Open {url}\n\nSign in to {forum} if asked, and enter this code.")
 
-	textPaste      = texts.Define("paste.instructions", "Open {url}, sign in to {forum} if asked, and approve the request. Then paste the code the forum shows you.")
+	textPaste      = texts.Define("paste.instructions", "Open {url}\n\nSign in to {forum} if asked, and approve the request. Then paste the code the forum shows you.")
 	textPasteField = texts.Define("paste.field", "Code from the forum")
 
 	textAgain = texts.Define("again.instructions", "{problem}\n\n{instructions}")

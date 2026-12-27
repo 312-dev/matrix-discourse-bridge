@@ -354,7 +354,7 @@ def signin():
         waiter.join(60)
     else:
         print("   paste |", step["instructions"])
-        url = re.search(r"https?://\S+?(?=, )", step["instructions"]).group()
+        url = re.search(r"https?://\S+", step["instructions"]).group()
         params = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
         payload = browser.call("POST", "/user-api-key.json", params)["payload"]
         step = alice.provision("POST", f"/v3/login/step/{login}/{step['step_id']}/user_input", {"code": "bm9wZQ=="})
