@@ -38,6 +38,9 @@ type UserLoginMetadata struct {
 	AllCategories []int64 `json:"all_categories,omitempty"`
 	// HiddenTopics are those whose room the person deleted.
 	HiddenTopics []int64 `json:"hidden_topics,omitempty"`
+	// AddedTopics are those the person added by link. They stay when their
+	// category is muted.
+	AddedTopics []int64 `json:"added_topics,omitempty"`
 
 	// Positions is the last live update seen on each channel, and Usage the
 	// number of requests made per hour.

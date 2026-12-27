@@ -39,6 +39,7 @@ PASTE = bool(os.environ.get("E2E_PASTE"))
 # The forum as the bridge knows it.
 PUBLIC = "http://localhost:8099" if PASTE else FORUM
 HOST = PUBLIC.split("//")[1]
+BOT = "@discoursebot:localhost"
 RUN = secrets.token_hex(3)
 
 passed, failed = [], []
@@ -733,6 +734,52 @@ def category():
     expect(alice.find(f"topic:{host}:{TOPICS['watched']}"), "a watched topic went with the category")
 
 
+def restart_bridge():
+    time.sleep(61)  # let the forum's limit of requests a minute start anew
+    subprocess.run([str(HERE / "matrix/matrix.sh"), "restart", str(BRIDGE_DIR)], check=True)
+
+
+def muted():
+    quiet, host = SEED["categories"]["quiet"], HOST
+    levels = {"muted": 0, "regular": 1, "watching": 3}
+
+    def start(what, level):
+        topic = ALICE.call("POST", "/posts.json", {"title": f"Alice wrote {what} {RUN} herself", "category": quiet,
+                                                   "raw": f"Alice started this one {what} {RUN}"})["topic_id"]
+        ALICE.call("POST", f"/t/{topic}/notifications.json", {"notification_level": levels[level]})
+        return topic
+
+    def rooms(topic):
+        return alice.find(f"topic:{host}:{topic}")
+
+    plain, watched, linked = start("plain", "regular"), start("watched", "watching"), start("linked", "regular")
+    restart_bridge()
+    for topic in (plain, watched, linked):
+        alice.room("topic", topic)
+    bot = alice.call("POST", "/v3/createRoom", {"invite": [BOT], "is_direct": True, "preset": "trusted_private_chat"})
+    path = f"/v3/rooms/{urllib.parse.quote(bot['room_id'])}"
+    wait_for("the bot to join", lambda: BOT in alice.call("GET", path + "/joined_members")["joined"])
+    alice.call("PUT", f"{path}/send/m.room.message/{secrets.token_hex(8)}",
+               {"msgtype": "m.text", "body": f"!discourse follow {PUBLIC}/t/{linked}"})
+    time.sleep(5)
+    browser = Browser("alice")
+    try:
+        browser.call("POST", f"/category/{quiet}/notifications.json", {"notification_level": levels["muted"]})
+        late = start("late", "regular")
+        restart_bridge()
+        wait_for("the room of the muted category to go", lambda: not rooms(plain), 60)
+        time.sleep(10)
+        expect(rooms(watched), "a watched topic went with its muted category")
+        expect(rooms(linked), "a topic added by link went with its muted category")
+        expect(not rooms(late), "a topic of a muted category got a room")
+        ALICE.call("GET", f"/t/{plain}.json")  # still on the forum
+    finally:
+        browser.call("POST", f"/category/{quiet}/notifications.json", {"notification_level": levels["regular"]})
+    restart_bridge()
+    alice.room("topic", plain).message(f"Alice started this one plain {RUN}")
+    alice.room("topic", late)
+
+
 def restart():
     topic = TOPICS["watched"]
     room, lounge = alice.room("topic", topic), alice.room("chat", LOUNGE)
@@ -770,7 +817,7 @@ def signout():
 
 TOPICS, LOUNGE = SEED["topics"], SEED["chat"]["lounge"]
 SECTIONS = [signin, first_sync, history, topic_live, topic_send, reactions, files, polls, chat, reads,
-            new_topic, new_message, category, restart, signout]
+            new_topic, new_message, category, muted, restart, signout]
 ONLY_BY_NAME = [likes]
 
 if __name__ == "__main__":

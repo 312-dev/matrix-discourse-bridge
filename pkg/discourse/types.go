@@ -64,8 +64,9 @@ type Category struct {
 	ReadRestricted   bool   `json:"read_restricted"`
 	// Permission is 1 where the person may start topics, 2 where they may only
 	// reply and 3 where they may only read. It is absent outside restricted ones.
-	Permission        *int `json:"permission"`
-	NotificationLevel int  `json:"notification_level"`
+	Permission *int `json:"permission"`
+	// NotificationLevel is the person's own setting. Older forums may leave it out.
+	NotificationLevel *int `json:"notification_level"`
 	TopicCount        int  `json:"topic_count"`
 	Position          int  `json:"position"`
 }

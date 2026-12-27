@@ -1,3 +1,11 @@
+# Unreleased
+
+* Topics in a category you muted on the forum no longer get a room just because
+  you posted in them, unless you watch or track them.
+* Changes to your category settings on the forum are noticed without a restart.
+* The bot asks for the forum's address once.
+* The sign-in link stands on its own line, so apps do not add a comma to it.
+
 # v0.1.0
 
 First release.

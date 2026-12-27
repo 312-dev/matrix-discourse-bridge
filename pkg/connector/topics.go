@@ -642,11 +642,16 @@ func (c *DiscourseClient) addTopics(ctx context.Context, found map[int64]*foundT
 			zerolog.Ctx(ctx).Err(err).Msg("Failed to look up a room")
 			continue
 		}
+		muted := c.isMuted(topic)
 		if portal == nil || portal.MXID == "" {
-			if created < limit && !slices.Contains(hidden, topic.ID) {
+			if created < limit && !muted && !slices.Contains(hidden, topic.ID) {
 				created++
 				c.resyncTopic(topic.ID, topic.LastPostedAt, true, topic.viaCategory)
 			}
+			continue
+		}
+		if muted {
+			c.removeTopic(topic.ID)
 			continue
 		}
 		meta := portal.Metadata.(*PortalMetadata)

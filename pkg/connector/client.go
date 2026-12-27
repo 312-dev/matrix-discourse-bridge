@@ -339,6 +339,10 @@ func (c *DiscourseClient) maintain(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-fullSync.C:
+			// The person may have watched or muted a category since.
+			if err := c.load(ctx); err != nil && ctx.Err() == nil {
+				zerolog.Ctx(ctx).Warn().Err(err).Msg("Failed to refresh the forum's settings")
+			}
 			c.sync(ctx)
 		case <-posted.C:
 			c.syncPosted(ctx)

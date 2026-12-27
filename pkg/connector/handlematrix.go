@@ -721,6 +721,7 @@ func (c *DiscourseClient) HandleMatrixDeleteChat(ctx context.Context, msg *bridg
 		if !slices.Contains(meta.HiddenTopics, topicID) {
 			meta.HiddenTopics = append(meta.HiddenTopics, topicID)
 		}
+		meta.AddedTopics = slices.DeleteFunc(meta.AddedTopics, func(id int64) bool { return id == topicID })
 		c.mu.Unlock()
 		return c.UserLogin.Save(ctx)
 	}

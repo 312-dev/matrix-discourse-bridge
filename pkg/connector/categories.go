@@ -60,6 +60,31 @@ var levelNames = map[int]string{
 	4: "watching_first_post",
 }
 
+func levelName(category *discourse.Category) string {
+	if category.NotificationLevel == nil {
+		return "regular"
+	}
+	return cmp.Or(levelNames[*category.NotificationLevel], "regular")
+}
+
+// isMuted reports whether a topic is only in the person's lists because they
+// posted in it, while they muted its category on the forum.
+func (c *DiscourseClient) isMuted(topic *foundTopic) bool {
+	if topic.viaCategory || topic.Archetype == discourse.ArchetypeMessage || c.followsAll(topic.CategoryID) {
+		return false
+	}
+	if topic.NotificationLevel != nil && *topic.NotificationLevel > discourse.LevelRegular {
+		return false
+	}
+	category := c.category(topic.CategoryID)
+	if category == nil || category.NotificationLevel == nil || *category.NotificationLevel != discourse.LevelMuted {
+		return false
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return !slices.Contains(c.meta().AddedTopics, topic.ID)
+}
+
 func (c *DiscourseClient) listCategories() []*categoryInfo {
 	c.mu.Lock()
 	categories := make([]*discourse.Category, 0, len(c.categories))
@@ -72,7 +97,7 @@ func (c *DiscourseClient) listCategories() []*categoryInfo {
 		list = append(list, &categoryInfo{
 			ID: category.ID, ParentID: category.ParentCategoryID, Name: category.Name,
 			Path: c.categoryPath(category.ID), Color: category.Color, Topics: category.TopicCount,
-			Level: cmp.Or(levelNames[category.NotificationLevel], "regular"), All: c.followsAll(category.ID),
+			Level: levelName(category), All: c.followsAll(category.ID),
 			CanStartTopics: canStartTopics(category), PortalID: makePortalID(kindCategory, c.forum, itoa(category.ID)),
 		})
 	}
@@ -147,6 +172,9 @@ func (c *DiscourseClient) followTopic(ctx context.Context, topicID int64) error 
 	c.mu.Lock()
 	meta := c.meta()
 	meta.HiddenTopics = slices.DeleteFunc(meta.HiddenTopics, func(id int64) bool { return id == topicID })
+	if !slices.Contains(meta.AddedTopics, topicID) {
+		meta.AddedTopics = append(meta.AddedTopics, topicID)
+	}
 	c.mu.Unlock()
 	if err := c.UserLogin.Save(ctx); err != nil {
 		return err

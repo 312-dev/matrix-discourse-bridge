@@ -25,7 +25,9 @@ typing in chats. You can start topics, personal messages and chats from Matrix.
 
 A busy forum has far more topics than anyone wants as rooms. By default you get
 the ones you watch, track or posted in, plus your personal messages. Setting a
-topic or category to Watching or Tracking on the forum adds it here too.
+topic or category to Watching or Tracking on the forum adds it here too. A
+category you muted there stays out, even where you posted, except for its topics
+that you watch, track or add by link.
 
 To get every topic of a category, send the bridge bot:
 

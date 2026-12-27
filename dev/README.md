@@ -16,7 +16,7 @@ dev/forum/forum.sh down
 `e2e.py` signs in through a browser session on the forum and through the
 provisioning API on the bridge, then checks both sides of every feature. Name
 sections to run only those. They share one account's request limit, so run them
-one after another. A run takes about five minutes.
+one after another. A run takes about nine minutes.
 
 Two parts run only when asked for. `E2E_PASTE=1` hides the forum's support for
 short codes, for the sign-in of older forums. The section `likes` needs a forum
