@@ -86,10 +86,10 @@ Known gaps:
 
 Set `backfill.enabled: true`. Without it, rooms start empty.
 
-The Docker image writes the config on its first start and the registration on
-the second, then runs the bridge as uid 1337 with `/data` mounted. Releases have
-an image at `ghcr.io/312-dev/matrix-discourse-bridge` and binaries for Linux
-(amd64, arm64, arm) and macOS (arm64).
+`docker build -t matrix-discourse-bridge .` makes a Docker image. It writes the
+config on its first start and the registration on the second, then runs the
+bridge as uid 1337 with `/data` mounted. Releases have binaries for Linux (amd64,
+arm64, arm) and macOS (arm64).
 
 The settings under `network` are described in
 [the example config](pkg/connector/example-config.yaml). People's forum keys are
@@ -123,5 +123,6 @@ exist on the forum once the first message is sent.
 
 ## License
 
-AGPL-3.0-or-later, like the mautrix bridges it is built on. Not affiliated with
+AGPL-3.0-or-later, like the mautrix bridges it is built on. The list of emoji
+names is [MIT-licensed](pkg/discourse/emoji-license.md). Not affiliated with
 Discourse.
